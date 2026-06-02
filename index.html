@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测测你的CP是真的吗 | CP灵魂纯度重力加速质检仪</title>
+    <style>
+        /* 美式复古暗黑与荧光撞色风格 */
+        :root {
+            --bg-black: #0d0e15;
+            --card-black: #181922;
+            --neon-green: #00ff66;
+            --neon-pink: #ff007f;
+            --neon-yellow: #ffee00;
+            --text-white: #ffffff;
+            --text-gray: #8e92a7;
+            --comic-border: 3px solid #000000;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Impact', 'Arial Black', sans-serif; }
+
+        body {
+            background-color: var(--bg-black);
+            color: var(--text-white);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* 极简美式大卡片布局 */
+        .container {
+            background: var(--card-black);
+            border: 4px solid var(--text-white);
+            box-shadow: 10px 10px 0px var(--neon-green);
+            border-radius: 0px; /* 美式硬朗无圆角 */
+            padding: 50px 30px;
+            width: 100%;
+            max-width: 650px;
+            text-align: center;
+            position: relative;
+        }
+
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* 搞怪字体与标题 */
+        h1 { font-size: 2.8rem; letter-spacing: 2px; color: var(--neon-yellow); margin-bottom: 10px; text-transform: uppercase; }
+        .subtitle { font-size: 1.1rem; color: var(--neon-green); margin-bottom: 40px; font-weight: bold; }
+
+        /* 美式粗线按钮 */
+        .btn {
+            background: var(--neon-pink);
+            color: white;
+            border: 3px solid #000;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 4px 4px 0px #000;
+            transition: all 0.1s ease;
+            margin-top: 20px;
+            text-transform: uppercase;
+        }
+        .btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0px #000; background: var(--neon-yellow); color: #000; }
+
+        /* 输入框 */
+        .input-group { margin: 30px 0; text-align: left; }
+        label { display: block; font-size: 1.2rem; color: var(--neon-green); margin-bottom: 10px; }
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            background: #252733;
+            border: 3px solid var(--text-white);
+            color: white;
+            font-size: 1.2rem;
+            outline: none;
+        }
+        input[type="text"]:focus { border-color: var(--neon-pink); }
+
+        /* 答题进度条 */
+        .progress-box { width: 100%; background: #252733; height: 12px; border: 2px solid #000; margin-bottom: 30px; }
+        .progress-bar { height: 100%; background: var(--neon-green); width: 0%; transition: width 0.2s; }
+
+        /* 题目与选项 */
+        .question-text { font-size: 1.3rem; font-weight: bold; margin-bottom: 30px; text-align: left; line-height: 1.5; color: var(--neon-yellow); }
+        .options-list { display: flex; flex-direction: column; gap: 15px; }
+        .option-card {
+            background: #252733;
+            border: 3px solid #000;
+            padding: 18px 20px;
+            text-align: left;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 4px 4px 0px #000;
+            transition: all 0.1s;
+        }
+        .option-card:hover { background: var(--text-white); color: #000; transform: translate(2px, 2px); box-shadow: 2px 2px 0px #000; }
+
+        /* 导航按钮（上一题/下一题） */
+        .nav-box { display: flex; justify-content: space-between; margin-top: 30px; align-items: center; }
+        .btn-nav { background: none; border: none; color: var(--text-gray); font-size: 1rem; cursor: pointer; text-decoration: underline; }
+        .btn-nav:hover { color: var(--neon-pink); }
+
+        /* 最终结果排版 */
+        .result-card { border: 4px solid var(--neon-green); padding: 30px 20px; margin: 30px 0; background: #1f202c; text-align: left; }
+        .type-title { font-size: 2.2rem; color: var(--neon-pink); margin-bottom: 15px; text-transform: uppercase; }
+        .poem-line { font-size: 1.2rem; color: var(--neon-yellow); font-style: italic; margin-bottom: 25px; font-weight: bold; }
+        .desc-text { line-height: 1.7; font-size: 1rem; color: #e1e3ed; text-align: justify; }
+        .score-display { font-size: 3.5rem; color: var(--neon-green); font-weight: 900; margin: 20px 0; letter-spacing: -2px; }
+
+        /* 图片展示区域 */
+        .res-image-wrapper { width: 100%; height: 280px; margin: 20px 0; border: 3px solid #000; overflow: hidden; background: #252733; }
+        .res-image-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+
+        .author-tag { font-size: 0.8rem; color: var(--text-gray); margin-top: 40px; text-transform: uppercase; letter-spacing: 1px; }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 2rem; }
+            .question-text { font-size: 1.1rem; }
+            .option-card { font-size: 0.95rem; padding: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="page active" id="page-welcome">
+        <div style="font-size: 5.5rem; margin-bottom: 10px;"></div>
+        <h1>测测你的 CP<br>到底是真的吗？</h1>
+        <p class="subtitle">CRASH TEST FOR COGNITIVE ALCHEMY</p>
+        <p style="color: var(--text-gray); font-size: 0.95rem; line-height: 1.6;">这是一台基于荣格八维构建的微观行为撕扯质检仪。<br>24道致命名场面，直接扒穿你们的人设伪装。</p>
+        <button class="btn" onclick="nextPage('page-names')">启动质检程序</button>
+    </div>
+
+    <div class="page" id="page-names">
+        <h1>实验室输入端</h1>
+        <p class="subtitle">INPUT COGNITIVE OBJECTS</p>
+        <div class="input-group">
+            <label>观察对象 A (原角色1)：</label>
+            <input type="text" id="name1" placeholder="输入名字，比如：路飞">
+        </div>
+        <div class="input-group">
+            <label>观察对象 B (原角色2)：</label>
+            <input type="text" id="name2" placeholder="输入名字，比如：索隆">
+        </div>
+        <button class="btn" onclick="startQuiz()">开始注入灵魂</button>
+    </div>
+
+    <div class="page" id="page-quiz">
+        <div class="progress-box"><div class="progress-bar" id="progress"></div></div>
+        <div class="question-text" id="question-title">加载中...</div>
+        <div class="options-list" id="options-box"></div>
+        <div class="nav-box">
+            <button class="btn-nav" onclick="prevQuestion()"> BACK (上一题)</button>
+            <span id="current-index-tag" style="color: var(--neon-green); font-weight: bold;">01 / 24</span>
+            <button class="btn-nav" onclick="nextQuestion()">SKIP (下一题) </button>
+        </div>
+    </div>
+
+    <div class="page" id="page-result">
+        <p style="font-size: 0.9rem; color: var(--neon-green); letter-spacing: 3px;">[ QUANTUM CP ANALYSIS REPORT ]</p>
+        
+        <div class="score-display" id="res-score">100%</div>
+
+        <div class="result-card">
+            <div class="type-title" id="res-type">加载中...</div>
+            <div class="poem-line" id="res-poem"></div>
+            
+            <div class="res-image-wrapper">
+                <img id="res-img" src="" alt="CP类型概念视觉图">
+            </div>
+
+            <div class="desc-text" id="res-desc"></div>
+        </div>
+
+        <button class="btn" onclick="window.print()"> 导出当前分析图</button>
+        <br>
+        <button class="btn" style="background:none; border-color:var(--text-gray); color:var(--text-gray); font-size:0.9rem; padding:8px 20px;" onclick="location.reload()">重新质检新物种</button>
+        
+        <div class="author-tag">LABORATORY AUTHOR: [你的名字 / 指导老师喊我做的]</div>
+    </div>
+</div>
+
+<audio id="bg-music" loop></audio>
+
+<script>
+    // 24题标准题库
+    const questions = [
+        { q: "当两人关系处于平淡稳定期，谁更容易察觉这段关系未来的潜在走向与深层羁绊，不只着眼当下日常？", dim: "Ni", c: "两人都能隐约感受到深层联结", d: "两人只在意当下日常，不思考长远" },
+        { q: "剧情突发危机时，谁会率先凭直觉预判后续走向，提前做好心理准备？", dim: "Ni", c: "两人都擅长直觉预判局势", d: "两人只顾当下慌乱" },
+        { q: "深夜独处谈心，谁总忍不住聊起两人关系的深层意义、未来走向？", dim: "Ni", c: "两人都爱探讨深层内核", d: "两人只聊日常琐碎" },
+        { q: "约会时计划突然被打乱，谁会立刻脑洞大开，想出一堆新奇有趣的替代玩法？", dim: "Ne", c: "两人一起脑洞大开，即兴狂欢", d: "两人因计划被打乱感到烦躁" },
+        { q: "日常闲聊时，谁的话题总天马行空，从一件小事联想到无数新鲜可能性？", dim: "Ne", c: "两人聊天永远发散有趣", d: "两人聊天务实，只聊眼前事" },
+        { q: "陷入关系僵局时，谁会立刻想出N种和解/相处的新方式，拒绝钻牛角尖？", dim: "Ne", c: "两人一起探索新的相处模式", d: "两人僵持不变，死磕现状" },
+        { q: "两人发生争执时，谁会瞬间抽离情绪，冷静梳理对错逻辑，不被情绪裹挟？", dim: "Ti", c: "两人都习惯理性复盘矛盾", d: "两人都情绪化争吵，不讲逻辑" },
+        { q: "发现剧情/相处里不合理的小细节，谁会下意识较真、刨根问底找逻辑漏洞？", dim: "Ti", c: "两人都是逻辑较真狂魔", d: "两人不在意细节，全凭感觉" },
+        { q: "两人观点对立时，谁更在意道理本身，不会为了情面妥协、和稀泥？", dim: "Ti", c: "两人都坚守理性原则", d: "两人优先照顾对方情绪" },
+        { q: "关系遇到外部危机阻碍时，谁会立刻行动，杀伐果断推进解决问题？", dim: "Te", c: "两人强强联手，强势推进", d: "两人犹豫内耗，被动等待" },
+        { q: "日常相处里，谁习惯掌控节奏、安排行程，推动两人的关系走向？", dim: "Te", c: "两人互相博弈，双向掌控", d: "两人被动佛系，顺其自然" },
+        { q: "争吵结束后，谁会快速收尾，定下相处底线规则，拒绝反复拉扯内耗？", dim: "Te", c: "两人都爱清晰的相处边界", d: "两人反复纠缠，情绪拉扯" },
+        { q: "人群中突然对视，谁会慌乱移开眼神，内心翻涌却绝不表露情绪？", dim: "Fi", c: "两人都是双向隐忍型心动", d: "两人大方直白，情绪外放" },
+        { q: "受了委屈时，谁会默默憋在心里，坚守自我底线，不主动倾诉妥协？", dim: "Fi", c: "两人都习惯独自消化情绪", d: "两人立刻倾诉，寻求安慰" },
+        { q: "深爱对方时，谁的爱意带着自我执念，不愿为了对方改变本心？", dim: "Fi", c: "两人双向偏执，极致拉扯", d: "两人为爱迁就，灵活变通" },
+        { q: "人群对视时，谁会自然相视一笑，用眼神照顾对方情绪，传递默契？", dim: "Fe", c: "两人温柔对视，灵魂共鸣", d: "两人疏离，不在意氛围" },
+        { q: "争吵过后，谁会主动放软姿态，迁就对方情绪，维护关系和谐？", dim: "Fe", c: "两人互相迁就，双向奔赴", d: "两人强势冷战，绝不妥协" },
+        { q: "对方情绪低落时，谁第一时间察觉，主动安抚照顾对方感受？", dim: "Fe", c: "两人互相治愈，双向守护", d: "两人钝感忽略，自顾自" },
+        { q: "两人相处时，谁会默默记住对方的小习惯、小细节，偏爱熟悉安稳的模式？", dim: "Si", c: "两人细水长流，双向念旧", d: "两人喜新厌旧，追求刺激" },
+        { q: "收到对方的小礼物，谁会一直珍藏，反复回忆两人的过往细碎瞬间？", dim: "Si", c: "两人都深爱彼此的回忆", d: "两人不在意过往，向前看" },
+        { q: "两人关系突然出现巨大变动，谁会感到不安，渴望回到熟悉的相处模式？", dim: "Si", c: "两人都偏爱安稳不变", d: "两人热爱变化，不惧风险" },
+        { q: "人群对视时，谁会眼神直接拉丝，热烈直白地回视，大胆传递心动？", dim: "Se", c: "两人双向直球，热烈奔赴", d: "两人内敛克制，回避对视" },
+        { q: "喜欢对方时，谁会直接行动，用当下的拥抱、肢体接触表达爱意，不爱内耗？", dim: "Se", c: "两人鲜活热烈，享受当下", d: "两人思虑过多，不敢行动" },
+        { q: "约会时，谁更享受当下的相处氛围、感官快乐，追求热烈鲜活的体验？", dim: "Se", c: "两人一起鲜活热烈", d: "两人纠结未来，忽略当下" }
+    ];
+
+    // 全局控制状态
+    let nameA = "角色1", nameB = "角色2";
+    let currentIdx = 0;
+    let userAnswers = new Array(24).fill(null); // 存储用户每题选择 (A/B/C/D)
+
+    function nextPage(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function startQuiz() {
+        const input1 = document.getElementById('name1').value.trim();
+        const input2 = document.getElementById('name2').value.trim();
+        if(!input1 || !input2) {
+            alert(" 警告：质检仪拒绝空载！请麻溜地把两名观察对象的名字填上！");
+            return;
+        }
+        nameA = input1;
+        nameB = input2;
+        currentIdx = 0;
+        nextPage('page-quiz');
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const percent = (currentIdx / questions.length) * 100;
+        document.getElementById('progress').style.width = percent + "%";
+        document.getElementById('current-index-tag').innerText = `${String(currentIdx + 1).padStart(2, '0')} / 24`;
+
+        const qData = questions[currentIdx];
+        document.getElementById('question-title').innerText = `Q${currentIdx + 1}. ${qData.q}`;
+
+        const box = document.getElementById('options-box');
+        box.innerHTML = `
+            <div class="option-card" onclick="saveAnswer('A')"><strong>A.</strong> ${nameA}</div>
+            <div class="option-card" onclick="saveAnswer('B')"><strong>B.</strong> ${nameB}</div>
+            <div class="option-card" onclick="saveAnswer('C')"><strong>C.</strong> ${qData.c}</div>
+            <div class="option-card" onclick="saveAnswer('D')"><strong>D.</strong> ${qData.d}</div>
+        `;
+    }
+
+    function saveAnswer(ans) {
+        userAnswers[currentIdx] = ans; // 保存或覆盖当前题目的选择
+        if(currentIdx < questions.length - 1) {
+            currentIdx++;
+            renderQuestion();
+        } else {
+            runAlgorithm(); // 答完第24题直接跑核心算法
+        }
+    }
+
+    function prevQuestion() {
+        if(currentIdx > 0) {
+            currentIdx--;
+            renderQuestion();
+        } else {
+            nextPage('page-names'); // 第一题点返回退回姓名输入页
+        }
+    }
+
+    function nextQuestion() {
+        if(userAnswers[currentIdx] !== null && currentIdx < questions.length - 1) {
+            currentIdx++;
+            renderQuestion();
+        } else if (userAnswers[currentIdx] === null) {
+            alert(" 请先选择当前题目的选项才能继续前进！");
+        }
+    }
+
+    function runAlgorithm() {
+        // 重新初始化计分板
+        let scores = {
+            A: { Ni:0, Ne:0, Ti:0, Te:0, Fi:0, Fe:0, Si:0, Se:0 },
+            B: { Ni:0, Ne:0, Ti:0, Te:0, Fi:0, Fe:0, Si:0, Se:0 }
+        };
+
+        // 步进扫描累计原始分
+        userAnswers.forEach((ans, index) => {
+            const dim = questions[index].dim;
+            if(ans === 'A') scores.A[dim] += 1;
+            if(ans === 'B') scores.B[dim] += 1;
+            if(ans === 'C') { scores.A[dim] += 0.5; scores.B[dim] += 0.5; }
+        });
+
+        // 1. 100分制放水算法公式重构
+        let matchScore = 30; // 基础分30
+        if(scores.A.Ni >= 1.5 || scores.B.Ne >= 1.5) matchScore += 15;
+        if((scores.A.Ti >= 1.5 && scores.B.Fi >= 1.5) || (scores.B.Ti >= 1.5 && scores.A.Fi >= 1.5)) matchScore += 15;
+        if((scores.A.Te >= 1.5 && scores.B.Fe >= 1.5) || (scores.B.Te >= 1.5 && scores.A.Fe >= 1.5)) matchScore += 15;
+        if((scores.A.Si >= 1.5 && scores.B.Se >= 1.5) || (scores.B.Si >= 1.5 && scores.A.Se >= 1.5)) matchScore += 15;
+
+        // 快乐满分额外奖励因子：高Ne或高Se赋予相处高爽感
+        if(scores.A.Se >= 2 || scores.B.Se >= 2 || scores.A.Ne >= 2 || scores.B.Ne >= 2) {
+            matchScore += 10;
+        }
+        if(matchScore > 100) matchScore = 100; // 边界防御
+
+        // 2. 严格的6顺位排他性漏斗过滤
+        let type = "", poem = "", desc = "", imgPath = "", musicPath = "";
+
+        if (scores.A.Fi >= 1.5 && scores.B.Fi >= 1.5) {
+            type = "极致 | 虐恋拉扯型";
+            poem = "“爱是想触碰又收回手。”";
+            desc = `你们是注定在隐忍里反复纠缠的一对。心动藏在沉默里，深情埋在别扭中，明明彼此在意，却习惯独自消化情绪，不肯轻易示弱。爱意浓烈又克制，靠近又推开，在拉扯与试探里辗转，爱到极致，亦痛到极致，是越虐越上头、刻骨铭心的羁绊。`;
+            imgPath = "images/nuelian.jpg"; // 请在此处替换为你设计的对应图片路径
+            musicPath = "https://actions.google.com/sounds/v1/science_fiction/deep_breath.ogg";
+        } 
+        else if (scores.A.Te >= 1.5 && scores.B.Te >= 1.5) {
+            type = "强强 | 相爱相杀型";
+            poem = "“我爱你，但我也爱与你博弈。”";
+            desc = `你们是势均力敌、气场共振的顶配组合。彼此都是不肯妥协的强者，习惯主导、不甘示弱，相处是高手过招的博弈拉扯。有强者间的惺惺相惜，也有互不相让的对抗张力，没有卑微迁就，只有旗鼓相当，相爱便注定热烈碰撞。`;
+            imgPath = "images/qiangqiang.jpg";
+            musicPath = "https://actions.google.com/sounds/v1/science_fiction/heavy_industrial_hum.ogg";
+        } 
+        else if ((scores.A.Fe >= 1.5 && scores.B.Fi >= 1.5) || (scores.A.Fi >= 1.5 && scores.B.Fe >= 1.5)) {
+            type = "治愈 | 双向救赎型";
+            poem = "“你是我温暖的手套，冰冷的啤酒。”";
+            desc = `你们是互相抚平伤痕、彼此托底的温柔配对。一人予人暖意包容，一人藏着柔软敏感，一个主动奔赴，一个慢慢敞开。用爱意治愈孤独，用陪伴消解不安，成为对方的避风港，细碎的温柔里，藏着长久安稳的救赎。`;
+            imgPath = "images/jiushu.jpg";
+            musicPath = "https://actions.google.com/sounds/v1/ambiences/calm_lake_water.ogg";
+        } 
+        else if (matchScore >= 80) {
+            type = "宿命 | 灵魂伴侣型";
+            poem = "“对你的爱，往返月球。”";
+            desc = `你们是无需言语、天生契合的灵魂伴侣。没有内耗与对抗，性格与内核完美同频，一眼便能读懂彼此心意。跨越表象的契合，抵达灵魂深处的共鸣，是可遇不可求、命中注定的双向奔赴。`;
+            imgPath = "images/suming.jpg";
+            musicPath = "https://actions.google.com/sounds/v1/ambiences/space_atmosphere.ogg";
+        } 
+        else if (matchScore <= 45) {
+            type = "日常 | 现实磨合型";
+            poem = "“我们慢慢来，一辈子很长。”";
+            desc = `你们是落地人间、细水长流的现实向配对。没有极致的宿命拉扯，也没有强烈的心动冲击，性格差异需要磨合，日常藏着细碎烟火。在平淡相处里互相包容，在漫长岁月里慢慢靠近，于烟火日常中，稳步相伴。`;
+            imgPath = "images/richang.jpg";
+            musicPath = "https://actions.google.com/sounds/v1/ambiences/coffee_shop.ogg";
+        } 
+        else {
+            type = "羁绊 | 欢喜冤家型";
+            poem = "“五百年欢喜冤家，正好星前月下。”";
+            desc = `你们是鲜活热闹、松弛甜美的欢喜冤家。日常互怼拌嘴，嘴上嫌弃，心底在意，没有沉重的内耗与博弈。相处轻松鲜活，烟火气十足，越吵越亲密，越怼越心动，在嬉笑打闹里，慢慢沦陷彼此。`;
+            imgPath = "images/huanxi.jpg";
+            musicPath = "https://actions.google.com/sounds/v1/cartoon/boing_spring.ogg";
+        }
+
+        // 3. 渲染渲染数据到页面
+        document.getElementById('res-score').innerText = `${matchScore} %`;
+        document.getElementById('res-type').innerText = type;
+        document.getElementById('res-poem').innerText = poem;
+        document.getElementById('res-desc').innerText = desc;
+        document.getElementById('res-img').src = imgPath;
+
+        // 4. 驱动对应音轨
+        try {
+            const mDriver = document.getElementById('bg-music');
+            mDriver.src = musicPath;
+            mDriver.play();
+        } catch(e) { console.log("Audio blocked by secure browser policies."); }
+
+        nextPage('page-result');
+    }
+</script>
+</body>
+</html>
